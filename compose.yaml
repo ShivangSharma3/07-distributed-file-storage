@@ -1,0 +1,30 @@
+x-node: &node
+  build: .
+  command: python -m uvicorn storage.node:app --host 0.0.0.0 --port 8200 --no-access-log
+  environment:
+    NODE_DIR: /data
+services:
+  gateway:
+    build: .
+    ports: ["127.0.0.1:8006:8006"]
+    environment:
+      CATALOG: /data/catalog.db
+      NODE_0: http://alpha:8200
+      NODE_1: http://beta:8200
+      NODE_2: http://gamma:8200
+    volumes: ["catalog:/data"]
+    depends_on: [alpha, beta, gamma]
+  alpha:
+    <<: *node
+    volumes: ["alpha:/data"]
+  beta:
+    <<: *node
+    volumes: ["beta:/data"]
+  gamma:
+    <<: *node
+    volumes: ["gamma:/data"]
+volumes:
+  catalog:
+  alpha:
+  beta:
+  gamma:
